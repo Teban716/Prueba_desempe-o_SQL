@@ -82,6 +82,12 @@ class RESTAPI {
                     if (query.platform) {
                         transactions = transactions.filter(t => t.platform === query.platform);
                     }
+                    if (query.type) {
+                        transactions = transactions.filter(t => t.type === query.type);
+                    }
+                    if (query.billing_period) {
+                        transactions = transactions.filter(t => t.billing_period === query.billing_period);
+                    }
                     if (query.limit) {
                         transactions = transactions.slice(0, parseInt(query.limit));
                     }

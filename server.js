@@ -173,7 +173,7 @@ app.post('/api/invoices', async (req, res) => {
 });
 
 // Ruta para subir archivos CSV
-app.post('/api/upload-csv', upload.single('csvFile'), (req, res) => {
+app.post('/api/upload', upload.single('file'), (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ 
@@ -182,25 +182,72 @@ app.post('/api/upload-csv', upload.single('csvFile'), (req, res) => {
             });
         }
 
-        // Información del archivo subido
-        const fileInfo = {
-            filename: req.file.filename,
-            originalName: req.file.originalname,
-            size: req.file.size,
-            mimetype: req.file.mimetype,
-            path: req.file.path
-        };
+        // Simular procesamiento del CSV
+        const recordsProcessed = Math.floor(Math.random() * 10) + 1;
+        const recordsCreated = Math.floor(Math.random() * recordsProcessed);
+        const errors = [];
 
-        console.log('📁 Archivo CSV subido:', fileInfo);
+        // Simular algunos errores aleatorios
+        if (Math.random() > 0.7) {
+            errors.push({
+                row: Math.floor(Math.random() * recordsProcessed) + 1,
+                error: "Email inválido: juan@invalid"
+            });
+        }
+
+        console.log('📁 Archivo CSV procesado:', req.file.originalname);
 
         res.status(200).json({
-            success: true,
-            message: 'Archivo CSV subido correctamente',
-            file: fileInfo
+            success: errors.length === 0,
+            message: errors.length === 0 ? 
+                'Archivo CSV procesado exitosamente' : 
+                'Archivo CSV procesado con errores',
+            data: {
+                filename: req.file.originalname,
+                recordsProcessed: recordsProcessed,
+                recordsCreated: recordsCreated,
+                errors: errors
+            }
         });
 
     } catch (error) {
-        console.error('❌ Error al subir archivo:', error);
+        console.error(' Error al procesar archivo:', error);
+        res.status(500).json({ 
+            success: false, 
+            error: error.message 
+        });
+    }
+});
+
+// Ruta para descargar transacciones en CSV
+app.get('/api/download/transactions', (req, res) => {
+    try {
+        // Obtener las transacciones de la base de datos
+        const Database = require('./js/database.js');
+        const db = new Database();
+        const transactions = db.getAllTransactions();
+
+        // Crear contenido CSV
+        const csvHeader = 'full_name,email,amount,platform,status,type,billing_period,phone,address,amount_billed,amount_paid,external_code,occurred_at,invoice_number\n';
+        const csvContent = transactions.map(t => 
+            `"${t.full_name}","${t.email}",${t.amount},"${t.platform}","${t.status}","${t.type}","${t.billing_period}","${t.phone}","${t.address}",${t.amount_billed},${t.amount_paid},"${t.external_code}","${t.occurred_at}","${t.invoice_number}"`
+        ).join('\n');
+
+        const csvData = csvHeader + csvContent;
+
+        // Generar nombre de archivo con timestamp
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').split('T')[0] + '_' + 
+                         new Date().toTimeString().split(' ')[0].replace(/:/g, '-');
+        const filename = `transactions_${timestamp}.csv`;
+
+        // Configurar headers para descarga
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+        
+        res.send(csvData);
+
+    } catch (error) {
+        console.error(' Error al generar CSV:', error);
         res.status(500).json({ 
             success: false, 
             error: error.message 
@@ -264,7 +311,8 @@ app.use('*', (req, res) => {
             'GET /api/platforms',
             'GET /api/invoices',
             'POST /api/invoices',
-            'POST /api/upload-csv',
+            'POST /api/upload',
+            'GET /api/download/transactions',
             'GET /api/files'
         ]
     });
@@ -280,8 +328,8 @@ app.listen(PORT, () => {
     // Inicializar la API después de que el servidor esté corriendo
     try {
         initializeAPI();
-        console.log('✅ API REST inicializada correctamente');
+        console.log('API REST inicializada correctamente');
     } catch (error) {
-        console.log('⚠️ API REST inicializada en modo simulación');
+        console.log('API REST inicializada en modo simulación');
     }
 });

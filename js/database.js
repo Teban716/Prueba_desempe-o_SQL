@@ -12,7 +12,12 @@ class Database {
                 external_code: "TXN001",
                 occurred_at: "2024-01-20T10:30:00.000Z",
                 type: "Transferencia",
-                invoice_number: "FAC001"
+                invoice_number: "FAC001",
+                billing_period: "2024-01",
+                phone: "+57 300 123 4567",
+                address: "Calle 123 #45-67, Bogotá, Colombia",
+                amount_billed: 50000,
+                amount_paid: 0
             },
             {
                 id: 2,
@@ -24,7 +29,12 @@ class Database {
                 external_code: "TXN002",
                 occurred_at: "2024-01-20T11:15:00.000Z",
                 type: "Pago",
-                invoice_number: "FAC002"
+                invoice_number: "FAC002",
+                billing_period: "2024-01",
+                phone: "+57 310 987 6543",
+                address: "Carrera 78 #12-34, Medellín, Colombia",
+                amount_billed: 75000,
+                amount_paid: 75000
             },
             {
                 id: 3,
@@ -36,7 +46,12 @@ class Database {
                 external_code: "TXN003",
                 occurred_at: "2024-01-20T12:00:00.000Z",
                 type: "Transferencia",
-                invoice_number: "FAC003"
+                invoice_number: "FAC003",
+                billing_period: "2024-01",
+                phone: "+57 315 456 7890",
+                address: "Avenida 5 #23-45, Cali, Colombia",
+                amount_billed: 100000,
+                amount_paid: 0
             }
         ];
         
