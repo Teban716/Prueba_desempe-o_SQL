@@ -1,33 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" >
-    <title>ExpertSoft</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpertSoft - Sistema de Transacciones</title>
     <link rel="stylesheet" href="./css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-    <table>
-        <div>
-            <tr>
-                <th>Cliente</th>
-                <th>Identificacion</th>
-                <th>Direccion</th>
-                <th>Cel</th>
-                <th>Email</th>
-                <th>ID Transaccion</th>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Monto de Transaccion</th>
-                <th>Estado de Transaccion</th>
-                <th>Tipo de Transaccion</th>
-                <th>Plataforma Utilizada</th>
-                <th>Numero de Factura</th>
-                <th>Periodo de Facturacion</th>
-                <th>Monto Facturado</th>
-                <th>Monto Pagado</th>
-            </tr>
+    <header>
+        <h1><i class="fas fa-chart-line"></i> ExpertSoft - Sistema de Transacciones</h1>
+        <div class="header-buttons">
+            <button id="btn-refrescar" onclick="cargarDatos()">
+                <i class="fas fa-sync-alt"></i> Refrescar Datos
+            </button>
+
         </div>
-    </table>
+    </header>
+    
+    <main>
+
+        <!-- Filtros -->
+        <div class="filters-section">
+            <h3><i class="fas fa-filter"></i> Filtros</h3>
+            <div class="filters">
+                <select id="filter-status" onchange="aplicarFiltros()">
+                    <option value="">Todos los estados</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Completada">Completada</option>
+                    <option value="Fallida">Fallida</option>
+                </select>
+                <select id="filter-platform" onchange="aplicarFiltros()">
+                    <option value="">Todas las plataformas</option>
+                    <option value="Nequi">Nequi</option>
+                    <option value="Daviplata">Daviplata</option>
+                </select>
+                <button onclick="limpiarFiltros()" class="btn-limpiar">
+                    <i class="fas fa-times"></i> Limpiar Filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabla de transacciones -->
+        <div class="table-container">
+            <table id="tabla-transacciones">
+                <thead>
+                    <tr>
+                        <th>full_name</th>
+                        <th>id</th>
+                        <th>address</th>
+                        <th>phone</th>
+                        <th>email</th>
+                        <th>external_code</th>
+                        <th>occurred_at</th>
+                        <th>Hora</th>
+                        <th>amount</th>
+                        <th>status</th>
+                        <th>type</th>
+                        <th>platform</th>
+                        <th>invoice_number</th>
+                        <th>billing_period</th>
+                        <th>amount_billed</th>
+                        <th>amount_paid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="16" style="text-align: center; padding: 20px;">
+                            <div class="loading">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando datos...
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+    </main>
+
+    <script src="./js/app.js"></script>
+    <script>
+        // Funciones adicionales para la interfaz
+        function aplicarFiltros() {
+            const status = document.getElementById('filter-status').value;
+            const platform = document.getElementById('filter-platform').value;
+            
+            const filtros = {};
+            if (status) filtros.status = status;
+            if (platform) filtros.platform = platform;
+            
+            filtrarTransacciones(filtros);
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-platform').value = '';
+            cargarDatos();
+        }
+
+
+
+
+    </script>
 </body>
 </html>
